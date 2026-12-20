@@ -11,6 +11,14 @@ type CliDevOptions = {
   all?: boolean;
 };
 
+async function intro(targetDir: string) {
+    const s = p.spinner()
+    p.intro("Start CLI tests")
+    s.start("Create CliTest directory");
+    await mkdir(targetDir, { recursive: true });
+    s.stop("CliTest directory created");
+}
+
 async function testCreateFn(targetDir: string) {
     const s = p.spinner();
     s.start("Testing all create commands");
@@ -34,10 +42,6 @@ export const cliDevCommand = new Command("cli-dev")
     .action(async (options: CliDevOptions) => {
         const s = p.spinner();
         const targetDir = resolve(process.cwd(), "CliTest")
-        p.intro("Start CLI tests")
-        s.start("Create CliTest directory");
-        await mkdir(targetDir, { recursive: true });
-        s.stop("CliTest directory created");
         
         if (options.reset) {
             s.start("Delete CliTest directory")
@@ -46,10 +50,12 @@ export const cliDevCommand = new Command("cli-dev")
         }
 
         if (options.create) {
+            intro(targetDir);
             await testCreateFn(targetDir);
         }
 
         if (options.all) {
+            intro(targetDir);
             await testAll(targetDir);
         }
     })

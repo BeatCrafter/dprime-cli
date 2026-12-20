@@ -10,7 +10,7 @@ export async function testCreate(targetDir: string) {
         ],
         {
             cwd: targetDir,
-            stdio: "inherit"
+            stdio: "pipe"
         }
     )
 
@@ -23,7 +23,7 @@ export async function testCreate(targetDir: string) {
         ],
         {
             cwd: targetDir,
-            stdio: "inherit"
+            stdio: "pipe"
         }
     )   
 }
