@@ -1,6 +1,6 @@
 # dprime-cli
 
-A Devtool CLI with interactive menus and direct subcommands for scaffolding projects and managing development, build, and npm publish workflows.
+A Devtool CLI with interactive menus and direct subcommands for scaffolding projects, managing development workflows, publishing to npm, and keeping the CLI up to date.
 
 ## Installation
 
@@ -30,7 +30,7 @@ dprime create <project-name> [options]
 | `-c, --cli` | CLI tooling using TypeScript, Commander.js, execa, and `@clack/prompts` |
 | `-a, --all` | Set up all templates (excluding CLI) |
 
-### 2. Development & Publishing (`dev`)
+### 2. Development (`dev`)
 
 Run `dprime dev` without a subcommand to open the interactive selection menu, or call subcommands directly:
 
@@ -43,9 +43,18 @@ dprime dev run
 
 # Build project
 dprime dev build
+```
 
-# Build, update version and publish project to npm
-dprime dev publish [options]
+### 3. Publishing (`publish`)
+
+Build your project, update the version, and publish directly to npm. Running `dprime publish` without a version flag opens an interactive selection menu (`patch`, `minor`, `major`, or `skip`):
+
+```bash
+# Interactive version selection
+dprime publish
+
+# Publish with a specific version bump
+dprime publish [options]
 ```
 
 #### Publish Options
@@ -55,9 +64,25 @@ dprime dev publish [options]
 | `-b, --major` | Major version update - v1.0.0 |
 | `-m, --minor` | Minor version update - v0.1.0 |
 | `-s, --patch` | Patch version update - v0.0.1 |
+| `-n, --none` | Keep current version (skips interactive menu) |
 | `-h, --help` | Display help for command |
 
-### 3. CLI Development Utilities (`cli-dev`)
+### 4. CLI Updates (`update`)
+
+Check if a newer version of `dprime-cli` is available on npm and update the global installation:
+
+```bash
+dprime update [options]
+```
+
+#### Update Options
+
+| Flag | Description |
+| :--- | :--- |
+| `-m, --major-include` | Includes major version updates (`dprime-cli@latest`) |
+| `-h, --help` | Display help for command |
+
+### 5. CLI Development Utilities (`cli-dev`)
 
 Internal helper commands for developing and testing all `dprime` features in an isolated `CliTest` directory:
 
@@ -80,7 +105,8 @@ dprime cli-dev [options]
 dprime --version
 dprime create -h
 dprime dev -h
-dprime dev publish -h
+dprime publish -h
+dprime update -h
 dprime cli-dev -h
 ```
 

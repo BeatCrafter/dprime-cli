@@ -70,7 +70,7 @@ type CreateOptions = {
 export const createCommand = new Command("create")
     .description("Generate new project")
     .argument("<name>", "Name of the project")
-    .option("--all", "Use all technologies");
+    .option("-a, --all", "Use all technologies");
 
     for (const feature of FEATURES) {
         createCommand.option(
