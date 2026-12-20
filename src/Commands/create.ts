@@ -4,33 +4,83 @@ import { resolve } from "node:path";
 import * as p from "@clack/prompts";
 import { setupFrontend } from "../Features/setupFrontend.js";
 
-interface CreateOptions {
-  frontend?: boolean;
-  all?: boolean;
+type FeatureKey = "frontend";
+
+interface FeatureConfig {
+  key: FeatureKey;
+  shortFlag: string;
+  description: string;
+  label: string;
+  run: (targetDir: string) => Promise<void>;
 }
+
+const FEATURES: FeatureConfig[] = [
+  {
+    key: "frontend",
+    shortFlag: "f",
+    description: "Init Vite",
+    label: "Vite",
+    run: setupFrontend,
+  },
+  //Add features here
+];
+
+type CreateOptions = {
+  all?: boolean;
+} & Partial<Record<FeatureKey, boolean>>;
 
 export const createCommand = new Command("create")
     .description("Generate new project")
     .argument("<name>", "Name of the project")
-    .option("-f, --frontend", "Init Vite")
-    .option("--all", "Use all technologies")
-    .action(async (name:string, options: CreateOptions) => {
+    .option("--all", "Use all technologies");
+
+    for (const feature of FEATURES) {
+        createCommand.option(
+            `-${feature.shortFlag}, --${feature.key}`, 
+            feature.description
+        )
+    }
+    createCommand.action(async (name:string, options: CreateOptions) => {
+        p.intro(`Create ${name}`)
+
         const targetDir = resolve(process.cwd(), name);
         await mkdir(targetDir, {recursive: true});
         
-        const steps: Array<{label: string; run: () => Promise<void> }> = [];
+        // Welche Features wurden per Flag gewählt?
+        let selectedKeys: FeatureKey[] = options.all
+            ? FEATURES.map((f) => f.key)
+            : FEATURES.filter((f) => options[f.key]).map((f) => f.key);
 
-        if (options.frontend || options.all) steps.push({label: "Vite", run: () => setupFrontend(targetDir)});
+        if (selectedKeys.length === 0) {
+        const selected = await p.multiselect<FeatureKey>({
+        message: "Which features do you want to add?",
+        options: FEATURES.map((f) => ({
+            value: f.key,
+            label: f.label,
+            hint: f.description,
+        })),
+        required: false,
+        });
 
-        const s = p.spinner();
+        if (p.isCancel(selected)) {
+            p.cancel("Setup canceled.");
+            process.exit(0);
+        }
 
-        for (const step of steps) {
-            s.start(`Starte: ${step.label}`);
+        selectedKeys = selected;
+    }
+
+    const toRun = FEATURES.filter((f) => selectedKeys.includes(f.key));
+    
+    const s = p.spinner();
+
+        for (const feature of toRun) {
+            s.start(`Starte: ${feature.label}`);
             try {
-                await step.run();
-                s.stop(`${step.label} initalized successfull`);
+                await feature.run(targetDir);
+                s.stop(`${feature.label} initalized successfull`);
             } catch (error) {
-                s.stop(`Error by inizalizing ${step.label}`);
+                s.stop(`Error while inizalizing ${feature.label}`);
                 p.log.error(error instanceof Error ? error.message : String(error));
                 p.outro("Setup canceled");
                 process.exit(1);
