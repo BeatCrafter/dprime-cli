@@ -1,6 +1,6 @@
 {
   "name": "dprime-cli",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "A CLI to generate the foundation of projects",
   "bin": {
     "dprime": "./dist/index.js"
