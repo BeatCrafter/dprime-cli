@@ -90,7 +90,13 @@ export const createCommand = new Command("create")
     const s = p.spinner();
 
         for (const feature of toRun) {
-            s.start(`Starte: ${feature.label}`);
+            if (feature.type === "init") {
+                s.start(`Initalize: ${feature.label}`);
+            }
+            else if (feature.type === "install") {
+                s.start(`Installing: ${feature.label}`);
+            }
+            
             try {
                 const featureDir = feature.subDir
                 ? resolve(targetDir, feature.subDir)
