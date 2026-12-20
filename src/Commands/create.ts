@@ -6,8 +6,10 @@ import { setupFrontend } from "../Features/setupFrontend.js";
 import { setupBackend } from "../Features/setupBackend.js";
 import { installdb } from "../Features/db/installdb.js";
 import { setupdb } from "../Features/db/setupdb.js";
+import { installCLI } from "../Features/cli/installCLI.js";
+import { setupCLI } from "../Features/cli/setupCLI.js";
 
-type FeatureKey = "frontend" | "backend" | "database";
+type FeatureKey = "frontend" | "backend" | "database" | "cli";
 type FeatureType = "init" | "install";
 type StepFn = (targetDir: string) => Promise<void>;
 
@@ -49,6 +51,15 @@ const FEATURES: FeatureConfig[] = [
     subDir: "backend",
     type: ["install", "init"],
     run: [installdb, setupdb],
+  },
+  {
+    key: "cli",
+    shortFlag: "c",
+    description: "Create a new CLI",
+    label: "CLI",
+    subDir: ".",
+    type: ["install", "init"],
+    run: [installCLI, setupCLI]
   }
 ];
 
@@ -73,9 +84,13 @@ export const createCommand = new Command("create")
         const targetDir = resolve(process.cwd(), name);
         await mkdir(targetDir, {recursive: true});
         
+        const ALL_PROJECT_FEATURES = FEATURES.filter((f) => f.key !== "cli");
+
         // Welche Features wurden per Flag gewählt?
-        let selectedKeys: FeatureKey[] = options.all
-            ? FEATURES.map((f) => f.key)
+        let selectedKeys: FeatureKey[] = options.cli
+        ? ["cli"]
+        : options.all
+            ? ALL_PROJECT_FEATURES.map((f) => f.key)
             : FEATURES.filter((f) => options[f.key]).map((f) => f.key);
 
         if (selectedKeys.length === 0) {
