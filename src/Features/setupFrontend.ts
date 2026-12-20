@@ -17,7 +17,7 @@ export async function setupFrontend(targetDir: string) {
     ],
     {
       cwd: targetDir,
-      stdio: "ignore",
+      stdio: "pipe",
     }
   );
 }

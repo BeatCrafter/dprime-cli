@@ -3,8 +3,9 @@ import { mkdir } from "node:fs/promises"
 import { resolve } from "node:path";
 import * as p from "@clack/prompts";
 import { setupFrontend } from "../Features/setupFrontend.js";
+import { setupBackend } from "../Features/setupBackend.js";
 
-type FeatureKey = "frontend";
+type FeatureKey = "frontend" | "backend";
 
 interface FeatureConfig {
   key: FeatureKey;
@@ -22,6 +23,13 @@ const FEATURES: FeatureConfig[] = [
     label: "Vite",
     run: setupFrontend,
   },
+  {
+    key: "backend",
+    shortFlag: "b",
+    description: "Init Hono",
+    label: "Hono",
+    run: setupBackend
+  }
   //Add features here
 ];
 
