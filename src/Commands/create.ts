@@ -13,6 +13,7 @@ interface FeatureConfig {
   description: string;
   label: string;
   subDir: string;
+  type: string;
   run: (targetDir: string) => Promise<void>;
 }
 
@@ -22,7 +23,8 @@ const FEATURES: FeatureConfig[] = [
     shortFlag: "f",
     description: "Init Vite",
     label: "Vite",
-    subDir: "frontend", // landet in <projekt>/frontend
+    subDir: "frontend",
+    type: "init",
     run: setupFrontend,
   },
   {
@@ -30,7 +32,8 @@ const FEATURES: FeatureConfig[] = [
     shortFlag: "b",
     description: "Init Hono",
     label: "Hono",
-    subDir: "backend", // landet in <projekt>/backend
+    subDir: "backend",
+    type: "init",
     run: setupBackend,
   },
 ];
@@ -94,9 +97,19 @@ export const createCommand = new Command("create")
                 await mkdir(featureDir, { recursive: true });
                 await feature.run(featureDir);
 
-                s.stop(`${feature.label} initialized successfully`);
+                if (feature.type === "init") {
+                    s.stop(`${feature.label} initialized successfully`);
+                }
+                else if (feature.type === "install") {
+                    s.stop(`${feature.label} installed successfully`);
+                }
             } catch (error) {
-                s.stop(`Error while initializing ${feature.label}`);
+                if (feature.type === "init") {
+                    s.stop(`Error while initializing ${feature.label}`);
+                }
+                else if (feature.type === "install") {
+                    s.stop(`Error while installing ${feature.label}`);
+                }
                 p.log.error(error instanceof Error ? error.message : String(error));
                 p.outro("Setup canceled");
                 process.exit(1);
