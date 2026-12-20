@@ -4,10 +4,12 @@ import { resolve } from "node:path";
 import * as p from "@clack/prompts";
 import { setupFrontend } from "../Features/setupFrontend.js";
 import { setupBackend } from "../Features/setupBackend.js";
+import { installdb } from "../Features/db/installdb.js";
+import { setupdb } from "../Features/db/setupdb.js";
 
-type FeatureKey = "frontend" | "backend";
-
-type FeatureType = "init" | "install"
+type FeatureKey = "frontend" | "backend" | "database";
+type FeatureType = "init" | "install";
+type StepFn = (targetDir: string) => Promise<void>;
 
 interface FeatureConfig {
   key: FeatureKey;
@@ -15,9 +17,10 @@ interface FeatureConfig {
   description: string;
   label: string;
   subDir: string;
-  type: FeatureType;
-  run: (targetDir: string) => Promise<void>;
+  type: FeatureType | FeatureType[];
+  run: StepFn | StepFn[];
 }
+
 
 const FEATURES: FeatureConfig[] = [
   {
@@ -38,6 +41,15 @@ const FEATURES: FeatureConfig[] = [
     type: "init",
     run: setupBackend,
   },
+  {
+    key: "database",
+    shortFlag: "p",
+    description: "Initialize pg database",
+    label: "Drizzle + PostgreSQL",
+    subDir: "backend",
+    type: ["install", "init"],
+    run: [installdb, setupdb],
+  }
 ];
 
 type CreateOptions = {
@@ -83,39 +95,48 @@ export const createCommand = new Command("create")
         }
 
         selectedKeys = selected;
-    }
+        }
 
-    const toRun = FEATURES.filter((f) => selectedKeys.includes(f.key));
-    
-    const s = p.spinner();
+        const toRun = FEATURES.filter((f) => selectedKeys.includes(f.key));
+        
+        const s = p.spinner();
 
         for (const feature of toRun) {
-            if (feature.type === "init") {
-                s.start(`Initalize: ${feature.label}`);
+            
+            const steps = Array.isArray(feature.run) ? feature.run : [feature.run];
+            const types = Array.isArray(feature.type) ? feature.type : [feature.type];
+                
+            for (let i = 0; i < steps.length; i++) {
+                const step = steps[i];
+                const stepType = types[i] ?? types[0];
+            if (!step) continue;
+                    
+            if (stepType === "init") {
+                s.start(`Initialize: ${feature.label}`);
             }
-            else if (feature.type === "install") {
+            else if (stepType === "install") {
                 s.start(`Installing: ${feature.label}`);
             }
-            
+                
             try {
                 const featureDir = feature.subDir
                 ? resolve(targetDir, feature.subDir)
                 : targetDir;
 
                 await mkdir(featureDir, { recursive: true });
-                await feature.run(featureDir);
+                await step(featureDir);
 
-                if (feature.type === "init") {
+                if (stepType === "init") {
                     s.stop(`${feature.label} initialized successfully`);
                 }
-                else if (feature.type === "install") {
+                else if (stepType === "install") {
                     s.stop(`${feature.label} installed successfully`);
                 }
             } catch (error) {
-                if (feature.type === "init") {
+                if (stepType === "init") {
                     s.stop(`Error while initializing ${feature.label}`);
                 }
-                else if (feature.type === "install") {
+                else if (stepType === "install") {
                     s.stop(`Error while installing ${feature.label}`);
                 }
                 p.log.error(error instanceof Error ? error.message : String(error));
@@ -124,5 +145,7 @@ export const createCommand = new Command("create")
             }
         }
 
-        p.outro(`Finished! Your project is located at ${targetDir}`)
-    });
+    }
+    p.outro(`Finished! Your project is located at ${targetDir}`)
+}
+);
