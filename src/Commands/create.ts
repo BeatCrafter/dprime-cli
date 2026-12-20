@@ -2,12 +2,12 @@ import { Command } from "commander";
 import { mkdir } from "node:fs/promises"
 import { resolve } from "node:path";
 import * as p from "@clack/prompts";
-import { setupFrontend } from "../Features/setupFrontend.js";
-import { setupBackend } from "../Features/setupBackend.js";
-import { installdb } from "../Features/db/installdb.js";
-import { setupdb } from "../Features/db/setupdb.js";
-import { installCLI } from "../Features/cli/installCLI.js";
-import { setupCLI } from "../Features/cli/setupCLI.js";
+import { setupFrontend } from "../Features/create/setupFrontend.js";
+import { setupBackend } from "../Features/create/setupBackend.js";
+import { installdb } from "../Features/create/db/installdb.js";
+import { setupdb } from "../Features/create/db/setupdb.js";
+import { installCLI } from "../Features/create/cli/installCLI.js";
+import { setupCLI } from "../Features/create/cli/setupCLI.js";
 
 type FeatureKey = "frontend" | "backend" | "database" | "cli";
 type FeatureType = "init" | "install";

@@ -2,6 +2,7 @@
 
 import { Command } from 'commander';
 import { createCommand } from './Commands/create.js';
+import { cliDevCommand } from './Commands/cli-dev.js'
 
 const program = new Command();
 
@@ -11,5 +12,6 @@ program
   .version('0.5.0');
 
 program.addCommand(createCommand);
+program.addCommand(cliDevCommand);
 
 program.parse();
