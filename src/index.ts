@@ -9,7 +9,7 @@ const program = new Command();
 program
   .name('dprime')
   .description('Mein eigenes Projekt-Setup CLI')
-  .version('0.6.3');
+  .version('1.0.0');
 
 program.addCommand(createCommand);
 program.addCommand(cliDevCommand);
