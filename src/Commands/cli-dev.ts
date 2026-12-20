@@ -11,15 +11,15 @@ type CliDevOptions = {
   all?: boolean;
 };
 
-const s = p.spinner()
-
 async function testCreateFn(targetDir: string) {
+    const s = p.spinner();
     s.start("Testing all create commands");
     await testCreate(targetDir);
     s.stop("Successfully testet all create commands");
 }
 
 async function testAll(targetDir: string) {
+    const s = p.spinner();
     s.start("Testing all commands");
     await testCreateFn(targetDir);
     //more Commands
@@ -32,6 +32,7 @@ export const cliDevCommand = new Command("cli-dev")
     .option("-c, --create", "Test all create features")
     .option("-a, --all", "Test all features")
     .action(async (options: CliDevOptions) => {
+        const s = p.spinner();
         const targetDir = resolve(process.cwd(), "CliTest")
         p.intro("Start CLI tests")
         s.start("Create CliTest directory");
@@ -45,10 +46,10 @@ export const cliDevCommand = new Command("cli-dev")
         }
 
         if (options.create) {
-            testCreateFn(targetDir);
+            await testCreateFn(targetDir);
         }
 
         if (options.all) {
-            testAll(targetDir);
+            await testAll(targetDir);
         }
     })
