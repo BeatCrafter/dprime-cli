@@ -7,13 +7,15 @@ import { setupBackend } from "../Features/setupBackend.js";
 
 type FeatureKey = "frontend" | "backend";
 
+type FeatureType = "init" | "install"
+
 interface FeatureConfig {
   key: FeatureKey;
   shortFlag: string;
   description: string;
   label: string;
   subDir: string;
-  type: string;
+  type: FeatureType;
   run: (targetDir: string) => Promise<void>;
 }
 
