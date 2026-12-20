@@ -1,5 +1,4 @@
 import { execa } from "execa";
-import { devCommand } from "../../Commands/dev.js";
 
 export async function runDev(targetDir: string) {
 
@@ -15,9 +14,3 @@ export async function runDev(targetDir: string) {
         }
     );
 }
-
-devCommand.command("dev")
-    .description("Start dev mode")
-    .action(async () => {
-        runDev(process.cwd());
-    });

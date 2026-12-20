@@ -3,7 +3,7 @@ import { devCommand } from "../../Commands/dev.js";
 import * as p from "@clack/prompts"
 import { stderr } from "node:process";
 
-interface DevOptions {
+export interface DevOptions {
     major?: boolean;
     minor?: boolean;
     patch?: boolean;
@@ -84,12 +84,3 @@ export async function runPublish(targetDir: string, options: DevOptions) {
 
         p.outro("Successfully published your project to npm!")
 }
-
-devCommand.command("publish")
-    .description("Build, actualize version and publish project")
-    .option("-b, --major", "Major versoion update - v1.0.0")
-    .option("-m, --minor", "Minor versoion update - v0.1.0")
-    .option("-s, --patch", "Patch versoion update - v0.0.1")
-    .action(async (options: DevOptions) => {
-        runPublish(process.cwd(), options);
-    });
