@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { runPublish, type DevOptions } from "../Features/publish/publish.js";
+import { runPublish, type PublishOptions } from "../Features/publish/publish.js";
 
 
 export const publish = new Command("publish")
@@ -8,4 +8,5 @@ export const publish = new Command("publish")
   .option("-m, --minor", "Minor version update - v0.1.0")
   .option("-p, --patch", "Patch version update - v0.0.1")
   .option("-n, --none", "Keep current version")
-  .action((options: DevOptions) => runPublish(process.cwd(), options));
+  .option("-l, --login", "Log into npm before publish")
+  .action((options: PublishOptions) => runPublish(process.cwd(), options));
