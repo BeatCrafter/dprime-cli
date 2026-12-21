@@ -8,5 +8,4 @@ export const publish = new Command("publish")
   .option("-m, --minor", "Minor version update - v0.1.0")
   .option("-p, --patch", "Patch version update - v0.0.1")
   .option("-n, --none", "Keep current version")
-  .option("-l, --login", "Log into npm before publish")
   .action((options: PublishOptions) => runPublish(process.cwd(), options));

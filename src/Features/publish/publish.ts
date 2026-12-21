@@ -6,7 +6,6 @@ export interface PublishOptions {
     minor?: boolean;
     patch?: boolean;
     none?: boolean;
-    login?: boolean;
 }
 
 type BumpType = "major" | "minor" | "patch" | "none";
@@ -83,13 +82,30 @@ async function versionUpdate(targetDir: string, options: PublishOptions) {
     }
 }
 
-async function Login(targetDir: string, options: PublishOptions) {
+async function isLoggedIn(targetDir: string): Promise<boolean> {
     const s = p.spinner();
+    
+    s.start("Checking if login is required")
 
-    s.start("Checking if need to login")
+    const result = await execa("npm", ["whoami"], {
+        cwd: targetDir,
+        reject: false, // wirft bei Exit-Code != 0 keinen Error, sondern gibt result zurück
+    });
 
-    if (options.login) {
-        s.stop("Login requirement checked");
+    // Bei Erfolg steht der Username in result.stdout, bei fehlendem Login ist exitCode !== 0 (401)
+    if (result.exitCode === 0) {
+        const username = result.stdout.trim();
+        return Boolean(username);
+    }
+    
+    s.stop("Login requirement checked");
+
+    return false;
+}
+
+async function Login(targetDir: string, loginNeed: Promise<boolean>) {
+    if (await loginNeed) {
+        p.log.message("Login required");
         p.log.step("Start login process");
 
         await execa(
@@ -105,7 +121,6 @@ async function Login(targetDir: string, options: PublishOptions) {
     }
 
     else {
-        s.stop("Login requirement checked");
         p.log.message("No login needed")
     }
 }
@@ -130,7 +145,7 @@ export async function runPublish(targetDir: string, options: PublishOptions) {
 
         await buildProject(targetDir);
         await versionUpdate(targetDir, options);
-        await Login(targetDir, options);
+        await Login(targetDir, isLoggedIn(targetDir));
         await publish(targetDir);
 
         p.outro("Successfully published your project to npm!")
