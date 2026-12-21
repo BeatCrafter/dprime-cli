@@ -95,6 +95,7 @@ async function isLoggedIn(targetDir: string): Promise<boolean> {
     // Bei Erfolg steht der Username in result.stdout, bei fehlendem Login ist exitCode !== 0 (401)
     if (result.exitCode === 0) {
         const username = result.stdout.trim();
+        s.stop("Login requirement checked");
         return Boolean(username);
     }
     

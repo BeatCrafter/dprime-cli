@@ -63,9 +63,4 @@ volumes:
     pgdata:
 `
   );
-
-    const envContent =
-        "DATABASE_URL=postgresql://dprime:secret@localhost:5432/app_db\n";
-    await writeFile(resolve(targetDir, ".env"), envContent);
-    await writeFile(resolve(targetDir, ".env.example"), envContent);
 }

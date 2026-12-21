@@ -63,7 +63,7 @@ const FEATURES: FeatureConfig[] = [
   }
 ];
 
-type CreateOptions = {
+export type CreateOptions = {
   all?: boolean;
 } & Partial<Record<FeatureKey, boolean>>;
 

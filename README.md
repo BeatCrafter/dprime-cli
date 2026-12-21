@@ -28,7 +28,7 @@ dprime create <project-name> [options]
 | `-b, --backend` | Backend setup using Hono |
 | `-p, --database` | Database setup using PostgreSQL and Drizzle ORM |
 | `-c, --cli` | CLI tooling using TypeScript, Commander.js, execa, and `@clack/prompts` |
-| `-a, --all` | Set up all templates (excluding CLI) |
+| `No shortflag, --all` | Set up all templates (excluding CLI) |
 
 ### 2. Development (`dev`)
 
@@ -61,9 +61,9 @@ dprime publish [options]
 
 | Flag | Description |
 | :--- | :--- |
-| `-b, --major` | Major version update - v1.0.0 |
+| `-M, --major` | Major version update - v1.0.0 |
 | `-m, --minor` | Minor version update - v0.1.0 |
-| `-s, --patch` | Patch version update - v0.0.1 |
+| `-p, --patch` | Patch version update - v0.0.1 |
 | `-n, --none` | Keep current version (skips interactive menu) |
 | `-h, --help` | Display help for command |
 
