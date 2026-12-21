@@ -132,6 +132,6 @@ export const update = new Command("update")
             
             const currentVersion = stdout.trim();
 
-            p.outro(`New Version: ${currentVersion}`)
+            p.outro(`Current Version: ${currentVersion}`)
         }
     });
