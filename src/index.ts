@@ -12,7 +12,7 @@ const program = new Command();
 program
   .name('dprime')
   .description('A Devtool')
-  .version('1.3.1');
+  .version('1.3.2');
 
 program.addCommand(createCommand);
 program.addCommand(cliDevCommand);

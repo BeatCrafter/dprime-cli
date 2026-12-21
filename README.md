@@ -28,7 +28,7 @@ dprime create <project-name> [options]
 | `-b, --backend` | Backend setup using Hono |
 | `-p, --database` | Database setup using PostgreSQL and Drizzle ORM |
 | `-c, --cli` | CLI tooling using TypeScript, Commander.js, execa, and `@clack/prompts` |
-| `No shortflag, --all` | Set up all templates (excluding CLI) |
+| `-a, --all` | Set up all templates (excluding CLI) |
 
 ### 2. Development (`dev`)
 
