@@ -86,7 +86,23 @@ async function Download() {
         }
     );
 
+    
+    const { stdout } = await execa(
+        "dprime",
+        [
+            "-V"
+        ],
+        {
+            cwd: process.cwd(),
+            stdio: "pipe"
+        }
+    )
+    
     s.stop("Finished download!")
+    
+    const newVersion = stdout.trim();
+
+    p.outro(`New Version: ${newVersion}`)
 };
 
 export const update = new Command("update")
@@ -102,5 +118,20 @@ export const update = new Command("update")
             await Download();
         } else {
             p.log.message("No new version for the dprime-cli available.")
+
+            const { stdout } = await execa(
+                "dprime",
+                [
+                    "-V"
+                ],
+                {
+                    cwd: process.cwd(),
+                    stdio: "pipe"
+                }
+            )    
+            
+            const currentVersion = stdout.trim();
+
+            p.outro(`New Version: ${currentVersion}`)
         }
     });
