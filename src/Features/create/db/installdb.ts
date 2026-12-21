@@ -3,7 +3,7 @@ import { execa } from "execa";
 export async function installdb(targetDir: string) {
     await execa(
         "npm",
-        ["i", "drizzle-orm", "pg", "dotenv"],
+        ["i", "drizzle-orm", "pg"],
     {
         cwd: targetDir,
         stdio: "pipe"
