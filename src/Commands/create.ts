@@ -2,70 +2,11 @@ import { Command } from "commander";
 import { mkdir } from "node:fs/promises"
 import { resolve } from "node:path";
 import * as p from "@clack/prompts";
-import { setupFrontend } from "../Features/create/setupFrontend.js";
-import { setupBackend } from "../Features/create/setupBackend.js";
-import { installdb } from "../Features/create/db/installdb.js";
-import { setupdb } from "../Features/create/db/setupdb.js";
-import { installCLI } from "../Features/create/cli/installCLI.js";
-import { setupCLI } from "../Features/create/cli/setupCLI.js";
-
-type FeatureKey = "frontend" | "backend" | "database" | "cli";
-type FeatureType = "init" | "install";
-type StepFn = (targetDir: string) => Promise<void>;
-
-interface FeatureConfig {
-  key: FeatureKey;
-  shortFlag: string;
-  description: string;
-  label: string;
-  subDir: string;
-  type: FeatureType | FeatureType[];
-  run: StepFn | StepFn[];
-}
-
-
-const FEATURES: FeatureConfig[] = [
-  {
-    key: "frontend",
-    shortFlag: "f",
-    description: "Init Vite",
-    label: "Vite",
-    subDir: "frontend",
-    type: "init",
-    run: setupFrontend,
-  },
-  {
-    key: "backend",
-    shortFlag: "b",
-    description: "Init Hono",
-    label: "Hono",
-    subDir: "backend",
-    type: "init",
-    run: setupBackend,
-  },
-  {
-    key: "database",
-    shortFlag: "p",
-    description: "Initialize pg database",
-    label: "Drizzle + PostgreSQL",
-    subDir: "backend",
-    type: ["install", "init"],
-    run: [installdb, setupdb],
-  },
-  {
-    key: "cli",
-    shortFlag: "c",
-    description: "Create a new CLI",
-    label: "CLI",
-    subDir: ".",
-    type: ["install", "init"],
-    run: [installCLI, setupCLI]
-  }
-];
-
-export type CreateOptions = {
-  all?: boolean;
-} & Partial<Record<FeatureKey, boolean>>;
+import { FEATURES } from "../Modules/create/FEATURES.js";
+import { type CreateOptions } from "../Modules/create/CreateOptions.js";
+import { type FeatureKey } from "../Modules/create/FEATURES.js";
+import { writeProjectManifest } from "../Modules/create/ProjectManifest.js";
+import { IsExistingRoot } from "../Modules/create/isExisting.js";
 
 export const createCommand = new Command("create")
     .description("Generate new project")
@@ -82,6 +23,9 @@ export const createCommand = new Command("create")
         p.intro(`Create ${name}`)
 
         const targetDir = resolve(process.cwd(), name);
+
+        await IsExistingRoot(targetDir);
+
         await mkdir(targetDir, {recursive: true});
         
         const ALL_PROJECT_FEATURES = FEATURES.filter((f) => f.key !== "cli");
@@ -93,24 +37,26 @@ export const createCommand = new Command("create")
             ? ALL_PROJECT_FEATURES.map((f) => f.key)
             : FEATURES.filter((f) => options[f.key]).map((f) => f.key);
 
-        if (selectedKeys.length === 0) {
-        const selected = await p.multiselect<FeatureKey>({
-        message: "Which features do you want to add?",
-        options: FEATURES.map((f) => ({
-            value: f.key,
-            label: f.label,
-            hint: f.description,
-        })),
-        required: false,
-        });
+            if (selectedKeys.length === 0) {
+            const selected = await p.multiselect<FeatureKey>({
+            message: "Which features do you want to add?",
+            options: FEATURES.map((f) => ({
+                value: f.key,
+                label: f.label,
+                hint: f.description,
+            })),
+            required: false,
+            });
+    
+            if (p.isCancel(selected)) {
+                p.cancel("Setup canceled.");
+                process.exit(0);
+            }
+    
+            selectedKeys = selected;
+            }
 
-        if (p.isCancel(selected)) {
-            p.cancel("Setup canceled.");
-            process.exit(0);
-        }
-
-        selectedKeys = selected;
-        }
+        await writeProjectManifest(targetDir, name, selectedKeys);
 
         const toRun = FEATURES.filter((f) => selectedKeys.includes(f.key));
         

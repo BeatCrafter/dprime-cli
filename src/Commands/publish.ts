@@ -1,6 +1,6 @@
 import { Command } from "commander";
-import { runPublish, type PublishOptions } from "../Features/publish/publish.js";
-
+import { runPublish } from "../Features/publish/publish.js";
+import type { PublishOptions } from "../Modules/publisher.js";
 
 export const publish = new Command("publish")
   .description("Build, update version and publish project")
