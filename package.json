@@ -1,6 +1,7 @@
 {
   "name": "dprime-cli",
   "version": "1.3.0",
+  "license": "MIT",
   "description": "A CLI to generate the foundation of projects",
   "bin": {
     "dprime": "./dist/index.js"
