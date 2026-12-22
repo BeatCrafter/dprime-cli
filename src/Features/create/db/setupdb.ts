@@ -46,21 +46,21 @@ export default defineConfig({
     await writeFile(
     resolve(targetDir, "docker-compose.yaml"),
     `services:
-postgres:
-    image: postgres:17-alpine
-    container_name: dprime-postgres
-    restart: unless-stopped
-    environment:
-        POSTGRES_USER: dprime
-        POSTGRES_PASSWORD: secret
-        POSTGRES_DB: app_db
+    postgres:
+        image: postgres:17-alpine
+        container_name: dprime-postgres
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: dprime
+            POSTGRES_PASSWORD: secret
+            POSTGRES_DB: app_db
         ports:
             - "5432:5432"
         volumes:
             - pgdata:/var/lib/postgresql/data
 
 volumes:
-    pgdata:
+    pgdata: null
 `
   );
 }
