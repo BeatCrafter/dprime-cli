@@ -20,7 +20,6 @@ export function findProjectRoot(startDir: string = process.cwd()): string | null
 
         if (currentDir === root) {
             s.stop("Did not find project.json.")
-            p.log.info("You are possibly not in your project directory. Check your current directory location.");
             return null;
         }
 
