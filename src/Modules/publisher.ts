@@ -105,7 +105,7 @@ export async function isLoggedIn(targetDir: string): Promise<boolean> {
 }
 
 export async function Login(targetDir: string, loginNeed: Promise<boolean>) {
-    if (await loginNeed) {
+    if (!await loginNeed) {
         p.log.message("Login required");
         p.log.step("Start login process");
 
