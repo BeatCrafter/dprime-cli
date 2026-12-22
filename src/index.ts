@@ -17,7 +17,7 @@ program
 program.addCommand(createCommand);
 program.addCommand(cliDevCommand);
 program.addCommand(devCommand);
-program.addCommand(publish)
-program.addCommand(update)
+program.addCommand(publish);
+program.addCommand(update);
 
 program.parse();
