@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { addDrizzleConfigToTsconfigExclude } from "../../../Modules/db/writeInTsConf.js";
 
 export async function setupdb(targetDir: string) {
     const dbDir = resolve(targetDir, "src/db");
@@ -63,4 +64,6 @@ volumes:
     pgdata: null
 `
   );
+
+  await addDrizzleConfigToTsconfigExclude(targetDir);
 }
